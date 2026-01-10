@@ -1,352 +1,166 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
-  <title>Job Card Report - Versioned</title>
-  <style>
-    body { font-family: Arial, sans-serif; font-size: 12px; background-color: #f5f6fa; margin: 0; padding: 20px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mobile Campaign Photo Frame</title>
 
-    /* ----- Modern Controls (Screen Only) ----- */
-    .no-print-controls {
-      background: #fff;
-      padding: 15px 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 15px;
-      margin-bottom: 25px;
-    }
+<style>
+*{box-sizing:border-box}
 
-    label {
-      font-weight: 600;
-      color: #333;
-    }
+body{
+  background:#eef2f0;
+  font-family:Arial, sans-serif;
+  text-align:center;
+  margin:0;
+  padding:8px;
+}
 
-    select {
-      padding: 8px 12px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 13px;
-      background-color: #fff;
-      transition: all 0.2s;
-    }
+h3{
+  margin:8px 0;
+  font-size:4.5vw;
+}
 
-    select:hover, select:focus {
-      border-color: #2b3a67;
-      box-shadow: 0 0 0 2px rgba(43,58,103,0.15);
-      outline: none;
-    }
+.frame{
+  width:92vw;
+  max-width:380px;
+  aspect-ratio:1/1;
+  margin:auto;
+  border-radius:50%;
+  overflow:hidden;
+  position:relative;
+  background:#064b32;
+  box-shadow:0 0 0 3.5vw #0f7a4f inset;
+}
 
-    input[type="file"] {
-      display: none;
-    }
+.photo{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
 
-    .custom-file-label {
-      display: inline-block;
-      background-color: #2b3a67;
-      color: white;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      transition: background-color 0.2s;
-    }
+/* Dark overlay */
+.overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0.08));
+}
 
-    .custom-file-label:hover {
-      background-color: #1e2850;
-    }
+/* Campaign text */
+.text{
+  position:absolute;
+  bottom:20%;
+  left:50%;
+  transform:translateX(-50%);
+  width:85%;
+  color:#e6ff5a;
+  font-size:7vw;
+  max-font-size:32px;
+  font-weight:900;
+  line-height:1.15;
+  text-align:center;
+  text-shadow:0 2px 4px rgba(0,0,0,0.7);
+  word-wrap:break-word;
+}
 
-    button {
-      background-color: #0077cc;
-      border: none;
-      color: white;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      transition: background-color 0.2s;
-    }
+/* Logo circle */
+.logo{
+  position:absolute;
+  bottom:12%;
+  right:10%;
+  width:18vw;
+  height:18vw;
+  max-width:90px;
+  max-height:90px;
+  background:#0fa958;
+  border-radius:50%;
+  border:0.9vw solid #4dff9a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
 
-    button:hover {
-      background-color: #005fa3;
-    }
+.logo svg{
+  width:60%;
+  height:60%;
+}
 
-    /* ----- Original Print and Report Styles (unchanged) ----- */
-    .report-box { border: 1px solid #000; padding: 10px; margin-bottom: 40px; background-color: #fff; }
-    .header { text-align: center; font-weight: bold; }
-    .middle-table { border-collapse: collapse; width: 100%; margin-top: 10px; border: 1px solid black; }
-    .middle-table td, .middle-table th { padding: 5px; text-align: center; border: 1px solid black; }
-    .header-table{ border-collapse:collapse;width:100%;margin-top:10px;border:none;} 
-    .header-table td,.header-table th { padding:5px;text-align:left;border:none;}
-    .summary { margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .footer { margin-top: 20px; display: flex; justify-content: space-between; }
+/* Controls */
+.controls{
+  margin-top:14px;
+}
 
-    @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      body { zoom: 85%; background: white; }
-      .no-print { display: none !important; }
-      .report-box { page-break-inside: avoid; border: 1px solid #000; }
-    }
-  </style>
+input,button{
+  width:95%;
+  max-width:360px;
+  margin:6px 0;
+  padding:12px;
+  font-size:16px;
+}
+
+button{
+  background:#0f7a4f;
+  color:white;
+  border:none;
+  border-radius:6px;
+}
+
+/* Tablets */
+@media (min-width:600px){
+  .text{font-size:30px;}
+  h3{font-size:22px;}
+}
+</style>
 </head>
+
 <body>
-  <div class="no-print no-print-controls">
-    <label for="version">Select Report Version:</label>
-    <select id="version">
-      <option value="actual">Actual Data</option>
-      <option value="ot2">OT capped at 2h/day</option>
-      <option value="ot4">OT capped at 4h/day</option>
-      <option value="noWeekend">No Working Weekends</option>
-    </select>
 
-    <label class="custom-file-label" for="fileInput">Upload Excel</label>
-    <input id="fileInput" type="file" accept=".xlsx,.xls" onchange="loadExcel(event)">
+<h3>মোবাইল ফটো ফ্রেম</h3>
 
-    <button class="no-print" onclick="rebuildReport()">Rebuild Report</button>
-    <button class="no-print" onclick="window.print()">Print Report</button>
+<div class="frame" id="frame">
+  <img class="photo" id="photo">
+  <div class="overlay"></div>
+
+  <div class="text" id="text">দাঁড়িপাল্লায়<br>ভোট দিন</div>
+
+  <div class="logo">
+    <svg viewBox="0 0 64 64">
+      <path d="M32 6v44M12 20h40M8 20l8 18h-16l8-18zm48 0l8 18h-16l8-18zM20 58h24"
+        stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
   </div>
+</div>
 
-  <div id="reports"></div>
+<div class="controls">
+  <input type="file" accept="image/*" onchange="loadImg(event)">
+  <input type="text" value="দাঁড়িপাল্লায় ভোট দিন" oninput="setText(this.value)">
+  <button onclick="download()">ডাউনলোড</button>
+</div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script>
-    let cachedRows = null;
-    let cachedEmp = null;
-    let cachedDateRange = null;
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
-    function loadExcel(event) {
-      const version = document.getElementById("version").value;
-      if (!version) {
-        alert("Please select a version first!");
-        event.target.value = "";
-        return;
-      }
+<script>
+let img = document.getElementById("photo");
 
-      const file = event.target.files[0];
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
+function loadImg(e){
+  img.src = URL.createObjectURL(e.target.files[0]);
+}
 
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        let rows = XLSX.utils.sheet_to_json(sheet, { defval: "", header: 1, range: 2 });
+function setText(t){
+  document.getElementById("text").innerHTML = t.replace(/\n/g,"<br>");
+}
 
-        const headers = XLSX.utils.sheet_to_json(sheet, { header: 1 })[0] || [];
-        rows = rows.map(r => {
-          const obj = {};
-          headers.forEach((h, i) => obj[h] = r[i] ?? "");
-          return obj;
-        });
+function download(){
+  html2canvas(document.getElementById("frame"),{
+    scale: window.devicePixelRatio || 2
+  }).then(canvas=>{
+    let a = document.createElement("a");
+    a.download = "mobile_frame.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  });
+}
+</script>
 
-        if (!rows.length) return;
-
-        cachedRows = rows;
-
-        const first = rows[0] || {};
-        cachedEmp = {
-          id: first["Employee Id"] || first["Emp Id"] || first["EmployeeID"] || "",
-          name: first["Employee Name"] || first["Name"] || "",
-          designation: first["Designation"] || "",
-          department: first["Department"] || first["Section"] || "",
-          joiningDate: first["JoiningDate"] || first["Joining Date"] || ""
-        };
-
-        const startDate = rows[0].Date || "";
-        const endDate = rows[rows.length - 1].Date || "";
-        cachedDateRange = `${startDate} - ${endDate}`;
-
-        rebuildReport();
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function rebuildReport() {
-      if (!cachedRows) {
-        alert("Please upload a file first.");
-        return;
-      }
-      const version = document.getElementById("version").value;
-      if (!version) {
-        alert("Please select a version first!");
-        return;
-      }
-
-      const reportsDiv = document.getElementById("reports");
-      reportsDiv.innerHTML = "";
-
-      switch (version) {
-        case "ot2": generateReport(cachedRows, "OT capped at 2h/day", cachedEmp, cachedDateRange, 120); break;
-        case "ot4": generateReport(cachedRows, "OT capped at 4h/day", cachedEmp, cachedDateRange, 240); break;
-        case "noWeekend": generateReport(cachedRows, "Exclude Weekends", cachedEmp, cachedDateRange, null, true); break;
-        case "actual": generateReport(cachedRows, "Actual Data (No Manipulation)", cachedEmp, cachedDateRange); break;
-      }
-    }
-
-    function generateReport(rows, title, emp, dateRange, otCap = null, excludeWeekend = false) {
-      let present=0, absent=0, leave=0, weekend=0, holiday=0, totalNight=0;
-      let earlyExit=0, totalTiffin=0, lateMin=0, totalOT=0;
-      let eduty=0, edutyMin=0;
-      let cLeave=0, sLeave=0, eLeave=0;
-      let displayedRows = 0;
-
-      let tbodyHtml = "";
-
-      rows.forEach(r => {
-        const isWeekend = (r.Status === "Weekend" || r.Status === "Weekend, Present" || r.Status === "Weekend, 0.5 day Present");
-
-        let OTmin = toMinutes(r["Overtime"]) || 0;
-        if (otCap !== null && OTmin > otCap) OTmin = otCap;
-
-        tbodyHtml += `
-          <tr>
-            <td>${r.Date || ''}</td>
-            <td>${r["Shift(s)"] || ''}</td>
-            <td>${time(r["Check-in"]) || ''}</td>
-            <td>${time(r["Check-out"]) || ''}</td>
-            <td>${r["Late Entry"] || ''}</td>
-            <td>${r["Early Exit"] || ''}</td>
-            <td>${r.Status || ''}</td>
-            <td>${excludeWeekend && isWeekend ? "--:--" : toHHMM(OTmin)}</td>
-            <td>${r["Shift Allowance"] || ''}</td>
-            <td>${r["Total Shift Allowance"] || ''}</td>
-            <td>${r.Remarks || ''}</td>
-          </tr>`;
-
-        displayedRows++;
-
-        switch (r.Status) {
-          case "L": leave++; break;
-          case "H": holiday++; break;
-          case "Absent": absent++; break;
-          case "Present": case "Weekend, Present": present++; break;
-          case "Weekend": weekend++; break;
-          case "C/L": case "CL": case "Casual Leave": cLeave++; leave++; break;
-          case "E/L": case "EL": case "Annual Leave": eLeave++; leave++; break;
-          case "S/L": case "SL": case "Sick Leave": sLeave++; leave++; break;
-          case "0.5 day Present, 0.5 day Absent": absent++; break;
-        }
-
-        switch (r["Shift Allowance"]) {
-          case "N": case "Night": totalNight++; break;
-        }
-
-        if (r["Total Shift Allowance"] && r["Total Shift Allowance"].toString().trim() !== "") {
-          const val = parseFloat(r["Total Shift Allowance"]);
-          if (!Number.isNaN(val)) totalTiffin += val;
-        }
-
-        lateMin   += toMinutes(r["Late Entry"])  || 0;
-        totalOT   += OTmin;
-        earlyExit += toMinutes(r["Early Exit"])  || 0;
-      });
-
-      const box = `
-        <div class="report-box">
-          <div class="header">
-            <strong style="font-size: 2em;">Good and Fast Packaging Co. Ltd.</strong><br>
-            Plot-1425, Laskarchala, Haturiachal, Kaliakair, Gazipur, Bangladesh <br>
-          </div>
-
-          <table class="header-table">
-            <tr>
-              <th style="text-align: left;">Date Range: ${dateRange}</th>
-              <th style="text-align: right;">Employee Id: ${emp.id || ""}</th>
-            </tr>
-            <tr>
-              <th style="text-align: left;">Name: ${emp.name || ""}</th>
-              <th style="text-align: right;">Designation: ${emp.designation || ""}</th>
-            </tr>
-            <tr>
-              <th style="text-align: left;">Section/Line: ${emp.department || ""}</th>
-              <th style="text-align: right;">Joining Date: ${emp.joiningDate || ""}</th>
-            </tr>
-          </table>
-
-          <table class="middle-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Shift</th>
-                <th>In Time</th>
-                <th>Out Time</th>
-                <th>Late</th>
-                <th>E.Exit</th>
-                <th>Status</th>
-                <th>OT</th>
-                <th>N.Status</th>
-                <th>T.Status</th>
-                <th>Remarks</th>
-              </tr>
-            </thead>
-            <tbody>${tbodyHtml}</tbody>
-          </table>
-
-          <div class="summary">
-            <div>Present: ${present}</div>
-            <div>Holiday: ${holiday}</div>
-            <div>Early Exit: ${toHHMM(earlyExit)}</div>
-            <div>Total Night: ${totalNight}</div>
-            <div>Leave: ${leave}</div>
-            <div>C/L: ${cLeave}</div>
-            <div>Late Min: ${toHHMM(lateMin)}</div>
-            <div>Night Shift: ${totalNight}</div>
-            <div>Absent: ${absent}</div>
-            <div>S/L: ${sLeave}</div>
-            <div>Total OT: ${toHHMM(totalOT)}</div>
-            <div>Total Tiffin: ${Number.isFinite(totalTiffin) ? totalTiffin : 0}</div>
-            <div>Weekend: ${weekend}</div>
-            <div>E/L: ${eLeave}</div>
-            <div>E.Duty Min: ${edutyMin}</div>
-            <div>E.Duty: ${eduty}</div>
-            <div>Total Day: ${displayedRows}</div>
-          </div>
-
-          <div class="footer">
-            <div>______________________<br>Signature of Employee</div>
-            <div>______________________<br>Authorized Signature</div>
-          </div>
-          <div style="text-align: center; margin-top: 6px;">
-            __________________________________________________________________________________________________<br>
-            Status Legend: P-Present, A-Absent, W-Weekly Holiday, H-Holiday, CL-Casual Leave, SL-Sick Leave, EL-Earn Leave
-          </div>
-          
-          </div>
-        </div>`;
-      document.getElementById("reports").innerHTML = box;
-    }
-
-    function time(val) {
-      if (!val) return "--:--";
-      if (typeof val === "string" && val.includes(" ")) return val.split(" ")[1] || "--:--";
-      if (typeof val === "number") {
-        const d = XLSX.SSF.parse_date_code(val);
-        if (d) return String(d.H).padStart(2, "0") + ":" + String(d.M).padStart(2, "0");
-      }
-      try {
-        const d = new Date(val);
-        const h = d.getHours(), m = d.getMinutes();
-        if (Number.isNaN(h) || Number.isNaN(m)) return "--:--";
-        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
-      } catch { return "--:--"; }
-    }
-
-    function toMinutes(str) {
-      if (!str) return 0;
-      const parts = String(str).split(":");
-      if (parts.length !== 2) return 0;
-      const h = parseInt(parts[0], 10) || 0;
-      const m = parseInt(parts[1], 10) || 0;
-      return h * 60 + m;
-    }
-
-    function toHHMM(mins) {
-      const total = Math.max(0, mins|0);
-      const h = Math.floor(total / 60);
-      const m = total % 60;
-      return String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0");
-    }
-  </script>
 </body>
 </html>
